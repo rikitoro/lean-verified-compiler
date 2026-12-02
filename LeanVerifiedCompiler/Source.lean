@@ -30,4 +30,34 @@ def evalExpr (e : Expr) (p : Env) : Common.Val :=
   (fun x ↦ if x == 0 then 43 else 0)
 
 
+/- 文の構文 -/
+inductive Stmt where
+  | skip    : Stmt
+  | assign  : Name → Expr → Stmt
+  | seq     : Stmt → Stmt → Stmt
+  deriving Repr
+
+-- x0 := x0 + x1; x0 := x0 + x2
+def sum3 : Stmt :=
+  .seq
+    (.assign 0 (.add (.var 0) (.var 1)))
+    (.assign 0 (.add (.var 0) (.var 2)))
+
+/- 環境の更新 -/
+def update (ρ : Env) (n : Name) (v : Common.Val) : Env :=
+  fun m ↦ if m = n then v else ρ m
+
+/- 文の意味論 -/
+inductive Exec : Stmt → Env → Env → Prop where
+  | skip :
+    ∀ (ρ : Env), Exec .skip ρ ρ
+  | assign :
+    ∀ (n : Name) (e : Expr) (ρ : Env),
+    Exec (.assign n e) ρ (update ρ n (evalExpr e ρ))
+  | seq :
+    ∀ (stmt1 stmt2 : Stmt) (ρ ρ' ρ'' : Env),
+    Exec stmt1 ρ ρ' → Exec stmt2 ρ' ρ'' → Exec (.seq stmt1 stmt2) ρ ρ''
+
+
+
 end Source

@@ -14,4 +14,15 @@ def compileExpr (e : Source.Expr) : List Wasm.Instr :=
 
 #eval compileExpr (.add (.var 0) (.lit 1))
 
+
+/- 文のコンパイル -/
+def compileStmt (stmt : Source.Stmt) : List Wasm.Instr :=
+  match stmt with
+  | .skip => []
+  | .assign n e => compileExpr e ++ [.localSet n]
+  | .seq stmt1 stmt2 => compileStmt stmt1 ++ compileStmt stmt2
+
+#eval compileStmt Source.sum3
+
+
 end Compile
