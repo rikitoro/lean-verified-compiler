@@ -24,5 +24,20 @@ def compileStmt (stmt : Source.Stmt) : List Wasm.Instr :=
 
 #eval compileStmt Source.sum3
 
+/- -/
+
+def maxVarExpr (e : Source.Expr) : Nat :=
+  match e with
+  | .lit _ => 0
+  | .var n => n
+  | .add e1 e2 => max (maxVarExpr e1) (maxVarExpr e2)
+
+def maxVarStmt (stmt : Source.Stmt) : Nat :=
+  match stmt with
+  | .skip => 0
+  | .assign n e => max n (maxVarExpr e)
+  | .seq stmt1 stmt2 => max (maxVarStmt stmt1) (maxVarStmt stmt2)
+
+
 
 end Compile
