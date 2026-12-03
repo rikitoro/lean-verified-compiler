@@ -75,5 +75,30 @@ theorem compileExpr_correct :
 #print axioms compileExpr_correct
 
 
+/- 文のコンパイルの正当性 -/
+theorem compileStmt_correct :
+  ∀ (stmt : Source.Stmt) (cs : List Wasm.Instr)
+    (ρ ρ' : Source.Env) (s : Wasm.Stack),
+  Source.Exec stmt ρ ρ' →
+  Wasm.Steps
+    ⟨Compile.compileStmt stmt ++ cs, ρ, s⟩
+    ⟨cs, ρ', s⟩ := by
+  intro stmt cs ρ ρ' s eh
+  induction eh generalizing cs s with
+  | skip ρ =>
+    simp only [Compile.compileStmt, List.nil_append]
+    apply Wasm.Steps.refl
+  | assign n e ρ =>
+    simp only [Compile.compileStmt, List.append_assoc]
+    apply Wasm.Steps.trans
+    · apply compileExpr_correct
+    · apply Wasm.Steps.step
+      · apply Wasm.Step.localSet
+      · apply Wasm.Steps.refl
+  | seq stmt1 stmt2 ρ ρ' ρ'' eh1 eh2 ih1 ih2 =>
+    simp only [Compile.compileStmt, List.append_assoc]
+    apply Wasm.Steps.trans
+    · apply ih1
+    · apply ih2
 
 end Correctness
