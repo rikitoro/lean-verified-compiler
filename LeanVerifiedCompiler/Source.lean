@@ -32,10 +32,11 @@ def evalExpr (e : Expr) (p : Env) : Common.Val :=
 
 /- 文の構文 -/
 inductive Stmt where
-  | skip    : Stmt
-  | assign  : Name → Expr → Stmt
-  | seq     : Stmt → Stmt → Stmt
-  | ifElse  : Expr → Stmt → Stmt → Stmt
+  | skip      : Stmt
+  | assign    : Name → Expr → Stmt
+  | seq       : Stmt → Stmt → Stmt
+  | ifElse    : Expr → Stmt → Stmt → Stmt
+  | whileLoop : Expr → Stmt → Stmt
   deriving Repr
 
 -- x0 := x0 + x1; x0 := x0 + x2
@@ -49,6 +50,15 @@ def localNot : Stmt :=
   .ifElse (.var 0)
     (.assign 0 (.lit 0))
     (.assign 0 (.lit 1))
+
+-- x0 := 0; while x2 do x0 := x0 + x1; x2 := x2 + (-1) end
+def mul : Stmt :=
+  .seq
+    (.assign 0 (.lit 0))
+    (.whileLoop (.var 2)
+      (.seq
+        (.assign 0 (.add (.var 0) (.var 1)))
+        (.assign 2 (.add (.var 2) (.lit (-1))))))
 
 /- 環境の更新 -/
 def update (ρ : Env) (n : Name) (v : Common.Val) : Env :=
@@ -72,6 +82,15 @@ inductive Exec : Stmt → Env → Env → Prop where
     ∀ (stmt1 stmt2 : Stmt) (e : Expr) (ρ ρ' : Env),
     evalExpr e ρ = 0 → Exec stmt2 ρ ρ' →
     Exec (.ifElse e stmt1 stmt2) ρ ρ'
+  | whileTrue :
+    ∀ (stmt : Stmt) (e : Expr) (ρ ρ' ρ'' : Env),
+    evalExpr e ρ ≠ 0 →
+    Exec stmt ρ ρ' → Exec (.whileLoop e stmt) ρ' ρ'' →
+    Exec (.whileLoop e stmt) ρ ρ''
+  | whileFalse :
+    ∀ (stmt : Stmt) (e : Expr) (ρ : Env),
+    evalExpr e ρ = 0 →
+    Exec (.whileLoop e stmt) ρ ρ
 
 
 
