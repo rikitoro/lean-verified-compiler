@@ -12,6 +12,8 @@ inductive Instr where
   | localGet : LocalIdx → Instr
   | localSet : LocalIdx → Instr
   | i32Add   : Instr
+  | ifElse   : List Instr → List Instr → Instr
+  | label    : List Instr → Instr
   deriving Repr
 
 
@@ -42,6 +44,21 @@ inductive Step : Config → Config → Prop where
   | i32Add :
     ∀ (v1 v2 : Common.Val) (cs : List Instr) (ρ : Locals) (s : Stack),
     Step ⟨.i32Add :: cs, ρ, v2 :: v1 :: s⟩ ⟨cs, ρ, (v1 + v2) :: s⟩
+  | ifTrue :
+    ∀ (v : Common.Val) (ts fs cs : List Instr) (ρ : Locals) (s : Stack),
+    v ≠ 0 →
+    Step ⟨.ifElse ts fs :: cs, ρ, v :: s⟩ ⟨.label ts :: cs, ρ, s⟩
+  | ifFalse :
+    ∀ (v : Common.Val) (ts fs cs : List Instr) (ρ : Locals) (s : Stack),
+    v = 0 →
+    Step ⟨.ifElse ts fs :: cs, ρ, v :: s⟩ ⟨.label fs :: cs, ρ, s⟩
+  | labelStep :
+    ∀ (bs bs' cs : List Instr) (ρ ρ' : Locals) (s s' : Stack),
+    Step ⟨bs, ρ, s⟩ ⟨bs', ρ', s'⟩ →
+    Step ⟨.label bs :: cs, ρ, s⟩ ⟨.label bs' :: cs, ρ', s'⟩
+  | labelEnd :
+    ∀ (cs : List Instr) (ρ : Locals) (s : Stack),
+    Step ⟨.label [] :: cs, ρ, s⟩ ⟨cs, ρ, s⟩
 
 /- 複数ステップの実行 -/
 inductive Steps : Config → Config → Prop where

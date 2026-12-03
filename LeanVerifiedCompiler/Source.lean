@@ -35,6 +35,7 @@ inductive Stmt where
   | skip    : Stmt
   | assign  : Name → Expr → Stmt
   | seq     : Stmt → Stmt → Stmt
+  | ifElse  : Expr → Stmt → Stmt → Stmt
   deriving Repr
 
 -- x0 := x0 + x1; x0 := x0 + x2
@@ -42,6 +43,12 @@ def sum3 : Stmt :=
   .seq
     (.assign 0 (.add (.var 0) (.var 1)))
     (.assign 0 (.add (.var 0) (.var 2)))
+
+-- if x0 then x0 := 0 else x0 := 1
+def localNot : Stmt :=
+  .ifElse (.var 0)
+    (.assign 0 (.lit 0))
+    (.assign 0 (.lit 1))
 
 /- 環境の更新 -/
 def update (ρ : Env) (n : Name) (v : Common.Val) : Env :=
@@ -57,6 +64,14 @@ inductive Exec : Stmt → Env → Env → Prop where
   | seq :
     ∀ (stmt1 stmt2 : Stmt) (ρ ρ' ρ'' : Env),
     Exec stmt1 ρ ρ' → Exec stmt2 ρ' ρ'' → Exec (.seq stmt1 stmt2) ρ ρ''
+  | ifTrue :
+    ∀ (stmt1 stmt2 : Stmt) (e : Expr) (ρ ρ' : Env),
+    evalExpr e ρ ≠ 0 → Exec stmt1 ρ ρ' →
+    Exec (.ifElse e stmt1 stmt2) ρ ρ'
+  | ifFalse :
+    ∀ (stmt1 stmt2 : Stmt) (e : Expr) (ρ ρ' : Env),
+    evalExpr e ρ = 0 → Exec stmt2 ρ ρ' →
+    Exec (.ifElse e stmt1 stmt2) ρ ρ'
 
 
 

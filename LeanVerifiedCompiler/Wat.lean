@@ -8,6 +8,10 @@ def instrToWat : Wasm.Instr → String
   | .localGet i => "local.get " ++ toString i
   | .localSet i => "local.set " ++ toString i
   | .i32Add     => "i32.add"
+  | .ifElse ts fs =>
+    "if " ++ String.intercalate " " (ts.map instrToWat) ++
+    " else " ++ String.intercalate " " (fs.map instrToWat) ++ " end"
+  | .label _ => "unreachable"
 
 def moduleToWat (n : Nat) (cs : List Wasm.Instr) : String :=
   "(module \n" ++
