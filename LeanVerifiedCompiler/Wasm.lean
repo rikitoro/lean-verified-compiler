@@ -81,4 +81,21 @@ theorem Steps.trans :
     · apply hstep
     · apply ih h23
 
+/- labelの中の実行を持ち上げる -/
+theorem Steps.lift :
+  ∀ (cs : List Instr) (cfg1 cfg2 : Config),
+  Steps cfg1 cfg2 →
+  Steps
+    { cfg1 with cont := .label cfg1.cont :: cs }
+    { cfg2 with cont := .label cfg2.cont :: cs } := by
+  intro cs cfg1 cfg2 h
+  induction h with
+  | refl =>
+    apply Steps.refl
+  | step _ _ _ h12 _ ih =>
+    apply Steps.step
+    · apply Step.labelStep
+      apply h12
+    · apply ih
+
 end Wasm

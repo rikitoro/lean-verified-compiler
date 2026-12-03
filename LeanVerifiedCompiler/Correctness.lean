@@ -100,5 +100,18 @@ theorem compileStmt_correct :
     apply Wasm.Steps.trans
     · apply ih1
     · apply ih2
+  | ifTrue stmt1 stmt2 e ρ ρ' hne eh ih =>
+    simp only [Compile.compileStmt, List.append_assoc]
+    apply Wasm.Steps.trans
+    · apply compileExpr_correct
+    · apply Wasm.Steps.step
+      · apply Wasm.Step.ifTrue
+        apply hne
+      · sorry
+  | ifFalse stmt1 stmt2 e ρ ρ' heq eh ih =>
+    sorry
+
+#print axioms compileStmt_correct
+
 
 end Correctness
