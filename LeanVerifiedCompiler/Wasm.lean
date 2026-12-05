@@ -6,20 +6,23 @@ namespace Wasm
 /- Wasm の命令 -/
 
 abbrev LocalIdx := Nat
+abbrev Locals := LocalIdx → Common.Val
+abbrev Stack := List Common.Val
+abbrev LabelIdx := Nat
 
 inductive Instr where
-  | i32Const : Common.Val → Instr
-  | localGet : LocalIdx → Instr
-  | localSet : LocalIdx → Instr
-  | i32Add   : Instr
-  | ifElse   : List Instr → List Instr → Instr
-  | label    : List Instr → Instr
+  | i32Const  : Common.Val → Instr
+  | localGet  : LocalIdx → Instr
+  | localSet  : LocalIdx → Instr
+  | i32Add    : Instr
+  | ifElse    : List Instr → List Instr → Instr
+  | loop      : List Instr → Instr
+  | br        : LabelIdx → Instr
+  | label     : Stack → List Instr → List Instr → Instr
   deriving Repr
 
 
 /- 実行状態 -/
-abbrev Locals := LocalIdx → Common.Val
-abbrev Stack := List Common.Val
 
 structure Config where
   cont    : List Instr
