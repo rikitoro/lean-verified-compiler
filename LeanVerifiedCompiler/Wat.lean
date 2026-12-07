@@ -11,7 +11,9 @@ def instrToWat : Wasm.Instr → String
   | .ifElse ts fs =>
     "if " ++ String.intercalate " " (ts.map instrToWat) ++
     " else " ++ String.intercalate " " (fs.map instrToWat) ++ " end"
-  | .label _ => "unreachable"
+  | .loop bs => "loop " ++ String.intercalate " " (bs.map instrToWat) ++ " end"
+  | .br d => "br " ++ toString d
+  | .label .. => "unreachable"
 
 def moduleToWat (n : Nat) (cs : List Wasm.Instr) : String :=
   "(module \n" ++

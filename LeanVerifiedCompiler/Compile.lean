@@ -23,9 +23,12 @@ def compileStmt (stmt : Source.Stmt) : List Wasm.Instr :=
   | .seq stmt1 stmt2 => compileStmt stmt1 ++ compileStmt stmt2
   | .ifElse e stmt1 stmt2 =>
     compileExpr e ++ [.ifElse (compileStmt stmt1) (compileStmt stmt2)]
+  | .whileLoop e stmt =>
+    [.loop (compileExpr e ++ [.ifElse (compileStmt stmt ++ [.br 1]) [] ])]
 
 #eval compileStmt Source.sum3
 #eval compileStmt Source.localNot
+#eval compileStmt Source.mul
 
 /- -/
 
@@ -42,6 +45,9 @@ def maxVarStmt (stmt : Source.Stmt) : Nat :=
   | .seq stmt1 stmt2 => max (maxVarStmt stmt1) (maxVarStmt stmt2)
   | .ifElse e stmt1 stmt2 =>
     max (maxVarExpr e) (max (maxVarStmt stmt1) (maxVarStmt stmt2))
+  | .whileLoop e stmt =>
+    max (maxVarExpr e) (maxVarStmt stmt)
+
 
 
 
