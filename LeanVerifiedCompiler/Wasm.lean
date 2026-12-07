@@ -50,18 +50,27 @@ inductive Step : Config → Config → Prop where
   | ifTrue :
     ∀ (v : Common.Val) (ts fs cs : List Instr) (ρ : Locals) (s : Stack),
     v ≠ 0 →
-    Step ⟨.ifElse ts fs :: cs, ρ, v :: s⟩ ⟨.label ts :: cs, ρ, s⟩
+    Step ⟨.ifElse ts fs :: cs, ρ, v :: s⟩ ⟨.label s [] ts :: cs, ρ, s⟩
   | ifFalse :
     ∀ (v : Common.Val) (ts fs cs : List Instr) (ρ : Locals) (s : Stack),
     v = 0 →
-    Step ⟨.ifElse ts fs :: cs, ρ, v :: s⟩ ⟨.label fs :: cs, ρ, s⟩
+    Step ⟨.ifElse ts fs :: cs, ρ, v :: s⟩ ⟨.label s [] fs :: cs, ρ, s⟩
+  | loop :
+    ∀ (bs cs : List Instr) (ρ : Locals) (s : Stack),
+    Step ⟨.loop bs :: cs, ρ, s⟩ ⟨.label s [.loop bs] bs :: cs, ρ, s⟩
   | labelStep :
-    ∀ (bs bs' cs : List Instr) (ρ ρ' : Locals) (s s' : Stack),
+    ∀ (bs bs' ks cs : List Instr) (ρ ρ' : Locals) (s s' s0: Stack),
     Step ⟨bs, ρ, s⟩ ⟨bs', ρ', s'⟩ →
-    Step ⟨.label bs :: cs, ρ, s⟩ ⟨.label bs' :: cs, ρ', s'⟩
+    Step ⟨.label s0 ks bs :: cs, ρ, s⟩ ⟨.label s0 ks bs' :: cs, ρ', s'⟩
+  | labelBr0 :
+    ∀ (bs ks cs : List Instr) (ρ : Locals) (s0 s : Stack),
+    Step ⟨.label s0 ks (.br 0 :: bs) :: cs, ρ, s⟩ ⟨ks ++ cs, ρ ,s0⟩
+  | labelBrD :
+    ∀ (bs ks cs : List Instr) (d : LabelIdx) (ρ : Locals) (s0 s : Stack),
+    Step ⟨.label s0 ks (.br (d + 1) :: bs) :: cs, ρ, s⟩ ⟨.br d :: cs, ρ, s0⟩
   | labelEnd :
-    ∀ (cs : List Instr) (ρ : Locals) (s : Stack),
-    Step ⟨.label [] :: cs, ρ, s⟩ ⟨cs, ρ, s⟩
+    ∀ (ks cs : List Instr) (ρ : Locals) (s0 s : Stack),
+    Step ⟨.label s0 ks [] :: cs, ρ, s⟩ ⟨cs, ρ, s⟩
 
 /- 複数ステップの実行 -/
 inductive Steps : Config → Config → Prop where
@@ -86,12 +95,12 @@ theorem Steps.trans :
 
 /- labelの中の実行を持ち上げる -/
 theorem Steps.lift :
-  ∀ (cs : List Instr) (cfg1 cfg2 : Config),
+  ∀ (ks cs : List Instr) (s0 : Stack) (cfg1 cfg2 : Config),
   Steps cfg1 cfg2 →
   Steps
-    { cfg1 with cont := .label cfg1.cont :: cs }
-    { cfg2 with cont := .label cfg2.cont :: cs } := by
-  intro cs cfg1 cfg2 h
+    ⟨.label s0 ks cfg1.cont :: cs, cfg1.locals, cfg1.stack⟩
+    ⟨.label s0 ks cfg2.cont :: cs, cfg2.locals, cfg2.stack⟩ := by
+  intro ks cs s0 cfg1 cfg2 h
   induction h with
   | refl =>
     apply Steps.refl
