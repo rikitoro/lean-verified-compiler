@@ -129,7 +129,23 @@ theorem compileStmt_correct :
           · apply Wasm.Step.labelEnd
           · apply Wasm.Steps.refl
   | whileTrue => sorry
-  | whileFalse => sorry
+  | whileFalse stmt e ρ heq =>
+    simp only [Compile.compileStmt]
+    apply Wasm.Steps.step
+    · apply Wasm.Step.loop
+    · apply Wasm.Steps.trans
+      · apply Wasm.Steps.lift _ _ _ _ _ (compileExpr_correct _ _ _ _)
+      dsimp only
+      apply Wasm.Steps.step
+      · apply Wasm.Step.labelStep
+        · apply Wasm.Step.ifFalse
+          · apply heq
+      · apply Wasm.Steps.step
+        · apply Wasm.Step.labelStep
+          · apply Wasm.Step.labelEnd
+        · apply Wasm.Steps.step
+          · apply Wasm.Step.labelEnd
+          · apply Wasm.Steps.refl
 
 
 #print axioms compileStmt_correct
