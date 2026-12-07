@@ -107,7 +107,7 @@ theorem compileStmt_correct :
     · apply Wasm.Steps.step
       · apply Wasm.Step.ifTrue
         · apply hne
-      · have hb := Wasm.Steps.lift cs _ _ (ih [] s)
+      · have hb := Wasm.Steps.lift [] cs s _ _ (ih [] s)
         simp only [List.append_nil] at hb
         apply Wasm.Steps.trans
         · apply hb
@@ -121,13 +121,15 @@ theorem compileStmt_correct :
     · apply Wasm.Steps.step
       · apply Wasm.Step.ifFalse
         · apply heq
-      · have hb := Wasm.Steps.lift cs _ _ (ih [] s)
+      · have hb := Wasm.Steps.lift [] cs s _ _ (ih [] s)
         simp only [List.append_nil] at hb
         apply Wasm.Steps.trans
         · apply hb
         · apply Wasm.Steps.step
           · apply Wasm.Step.labelEnd
           · apply Wasm.Steps.refl
+  | whileTrue => sorry
+  | whileFalse => sorry
 
 
 #print axioms compileStmt_correct
