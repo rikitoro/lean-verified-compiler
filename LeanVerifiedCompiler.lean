@@ -4,3 +4,4 @@ import LeanVerifiedCompiler.Wasm
 import LeanVerifiedCompiler.Compile
 import LeanVerifiedCompiler.Correctness
 import LeanVerifiedCompiler.Wat
+import LeanVerifiedCompiler.Examples
