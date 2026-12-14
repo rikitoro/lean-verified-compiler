@@ -10,9 +10,9 @@ def compileExpr (e : Source.Expr) : List Wasm.Instr :=
   match e with
   | .lit v => [.i32Const v]
   | .var n => [.localGet n]
-  | .add e1 e2 => compileExpr e1 ++ compileExpr e2 ++ [.i32Add]
+  | .binOp op e1 e2 => compileExpr e1 ++ compileExpr e2 ++ [.i32BinOp op]
 
-#eval compileExpr (.add (.var 0) (.lit 1))
+#eval compileExpr (.binOp .add (.var 0) (.lit 1))
 
 
 /- 文のコンパイル -/
@@ -36,7 +36,7 @@ def maxVarExpr (e : Source.Expr) : Nat :=
   match e with
   | .lit _ => 0
   | .var n => n
-  | .add e1 e2 => max (maxVarExpr e1) (maxVarExpr e2)
+  | .binOp _ e1 e2 => max (maxVarExpr e1) (maxVarExpr e2)
 
 def maxVarStmt (stmt : Source.Stmt) : Nat :=
   match stmt with

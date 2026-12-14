@@ -2,12 +2,22 @@ import LeanVerifiedCompiler.Wasm
 
 namespace Wat
 
+/- binOpToWat -/
+def binOpToWat (op : Common.BinOp) : String :=
+  match op with
+  | .add  => "i32.add"
+  | .sub  => "i32.sub"
+  | .mul  => "i32.mul"
+  | .shrS => "i32.shr_s"
+  | .ltS  => "i32.lt_s"
+
+
 /- WAT への変換 -/
 def instrToWat : Wasm.Instr → String
   | .i32Const v => "i32.const " ++ toString v.toNat
   | .localGet i => "local.get " ++ toString i
   | .localSet i => "local.set " ++ toString i
-  | .i32Add     => "i32.add"
+  | .i32BinOp op  => binOpToWat op
   | .ifElse ts fs =>
     "if " ++ String.intercalate " " (ts.map instrToWat) ++
     " else " ++ String.intercalate " " (fs.map instrToWat) ++ " end"

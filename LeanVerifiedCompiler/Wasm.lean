@@ -14,7 +14,7 @@ inductive Instr where
   | i32Const  : Common.Val → Instr
   | localGet  : LocalIdx → Instr
   | localSet  : LocalIdx → Instr
-  | i32Add    : Instr
+  | i32BinOp  : Common.BinOp → Instr
   | ifElse    : List Instr → List Instr → Instr
   | loop      : List Instr → Instr
   | br        : LabelIdx → Instr
@@ -44,9 +44,10 @@ inductive Step : Config → Config → Prop where
   | localSet :
     ∀ (i : LocalIdx) (v : Common.Val) (cs : List Instr) (ρ : Locals) (s : Stack),
     Step ⟨.localSet i :: cs, ρ, v :: s⟩ ⟨cs, update ρ i v, s⟩
-  | i32Add :
-    ∀ (v1 v2 : Common.Val) (cs : List Instr) (ρ : Locals) (s : Stack),
-    Step ⟨.i32Add :: cs, ρ, v2 :: v1 :: s⟩ ⟨cs, ρ, (v1 + v2) :: s⟩
+  | i32BinOp :
+    ∀ (op : Common.BinOp)(v1 v2 : Common.Val)
+      (cs : List Instr) (ρ : Locals) (s : Stack),
+    Step ⟨.i32BinOp op :: cs, ρ, v2 :: v1 :: s⟩ ⟨cs, ρ, Common.evalBinOp op v1 v2 :: s⟩
   | ifTrue :
     ∀ (v : Common.Val) (ts fs cs : List Instr) (ρ : Locals) (s : Stack),
     v ≠ 0 →

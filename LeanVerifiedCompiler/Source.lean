@@ -10,10 +10,10 @@ abbrev Name := Nat
 inductive Expr where
   | lit : Common.Val → Expr
   | var : Name → Expr
-  | add : Expr → Expr → Expr
+  | binOp : Common.BinOp → Expr → Expr → Expr
   deriving Repr
 
-#eval Expr.add (.var 0) (.lit 0)
+-- #eval Expr.add (.var 0) (.lit 0)
 
 /-- 式の意味論 -/
 
@@ -23,10 +23,11 @@ def evalExpr (e : Expr) (p : Env) : Common.Val :=
   match e with
   | .lit v => v
   | .var n => p n
-  | .add e1 e2 => evalExpr e1 p + evalExpr e2 p
+  | .binOp op e1 e2 =>
+    Common.evalBinOp op (evalExpr e1 p) (evalExpr e2 p)
 
 #eval evalExpr
-  (.add (.var 0) (.lit 1))
+  (.binOp .add (.var 0) (.lit 1))
   (fun x ↦ if x == 0 then 43 else 0)
 
 
@@ -42,8 +43,8 @@ inductive Stmt where
 -- x0 := x0 + x1; x0 := x0 + x2
 def sum3 : Stmt :=
   .seq
-    (.assign 0 (.add (.var 0) (.var 1)))
-    (.assign 0 (.add (.var 0) (.var 2)))
+    (.assign 0 (.binOp .add (.var 0) (.var 1)))
+    (.assign 0 (.binOp .add (.var 0) (.var 2)))
 
 -- if x0 then x0 := 0 else x0 := 1
 def localNot : Stmt :=
@@ -57,8 +58,8 @@ def mul : Stmt :=
     (.assign 0 (.lit 0))
     (.whileLoop (.var 2)
       (.seq
-        (.assign 0 (.add (.var 0) (.var 1)))
-        (.assign 2 (.add (.var 2) (.lit (-1))))))
+        (.assign 0 (.binOp .add (.var 0) (.var 1)))
+        (.assign 2 (.binOp .add (.var 2) (.lit (-1))))))
 
 /- 環境の更新 -/
 def update (ρ : Env) (n : Name) (v : Common.Val) : Env :=
