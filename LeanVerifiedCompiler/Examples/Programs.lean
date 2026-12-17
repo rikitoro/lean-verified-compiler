@@ -24,10 +24,9 @@ def mul : Stmt :=
         (.assign 0 (.binOp .add (.var 0) (.var 1)))
         (.assign 2 (.binOp .add (.var 2) (.lit (-1))))))
 
--- #eval compileStmt Source.sum3
--- #eval compileStmt Source.localNot
--- #eval compileStmt Source.mul
-
+#eval Compile.compileStmt Source.sum3
+#eval Compile.compileStmt Source.localNot
+#eval Compile.compileStmt Source.mul
 
 end Source
 

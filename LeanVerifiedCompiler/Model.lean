@@ -1,5 +1,4 @@
 import LeanVerifiedCompiler.Model.Common
 import LeanVerifiedCompiler.Model.Compile
 import LeanVerifiedCompiler.Model.Source
-import LeanVerifiedCompiler.Model.Syntax
 import LeanVerifiedCompiler.Model.Wasm
