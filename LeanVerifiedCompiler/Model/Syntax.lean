@@ -1,4 +1,4 @@
-import LeanVerifiedCompiler.Source
+import LeanVerifiedCompiler.Model.Source
 
 namespace Syntax
 

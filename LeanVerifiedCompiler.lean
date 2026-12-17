@@ -1,7 +1,7 @@
-import LeanVerifiedCompiler.Common
-import LeanVerifiedCompiler.Source
-import LeanVerifiedCompiler.Wasm
-import LeanVerifiedCompiler.Compile
-import LeanVerifiedCompiler.Correctness
+import LeanVerifiedCompiler.Model.Common
+import LeanVerifiedCompiler.Model.Source
+import LeanVerifiedCompiler.Model.Wasm
+import LeanVerifiedCompiler.Model.Compile
+import LeanVerifiedCompiler.Proof.Correctness
 import LeanVerifiedCompiler.Wat
-import LeanVerifiedCompiler.Examples
+import LeanVerifiedCompiler.Examples.Examples

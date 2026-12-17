@@ -1,4 +1,4 @@
-import LeanVerifiedCompiler.Compile
+import LeanVerifiedCompiler.Proof.WasmSteps
 
 namespace Correctness
 
@@ -16,6 +16,7 @@ example : ∀ (ρ : Source.Env),
       · apply Wasm.Step.i32BinOp
       · apply Wasm.Steps.refl
 
+/-
 theorem compileExpr_correct_naive :
   ∀ (e : Source.Expr) (ρ : Source.Env),
   Wasm.Steps
@@ -38,7 +39,7 @@ theorem compileExpr_correct_naive :
     --      { cont := [], locals := ρ, stack := [Source.evalExpr e1 ρ] }
     simp only [Compile.compileExpr, Source.evalExpr]
     sorry
-
+-/
 
 /- 一般化した主張 -/
 theorem compileExpr_correct :

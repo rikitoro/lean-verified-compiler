@@ -1,4 +1,35 @@
-import LeanVerifiedCompiler.Syntax
+import LeanVerifiedCompiler.Model.Syntax
+import LeanVerifiedCompiler.Model.Compile
+
+namespace Source
+
+-- x0 := x0 + x1; x0 := x0 + x2
+def sum3 : Stmt :=
+  .seq
+    (.assign 0 (.binOp .add (.var 0) (.var 1)))
+    (.assign 0 (.binOp .add (.var 0) (.var 2)))
+
+-- if x0 then x0 := 0 else x0 := 1
+def localNot : Stmt :=
+  .ifElse (.var 0)
+    (.assign 0 (.lit 0))
+    (.assign 0 (.lit 1))
+
+-- x0 := 0; while x2 do x0 := x0 + x1; x2 := x2 + (-1) end
+def mul : Stmt :=
+  .seq
+    (.assign 0 (.lit 0))
+    (.whileLoop (.var 2)
+      (.seq
+        (.assign 0 (.binOp .add (.var 0) (.var 1)))
+        (.assign 2 (.binOp .add (.var 2) (.lit (-1))))))
+
+-- #eval compileStmt Source.sum3
+-- #eval compileStmt Source.localNot
+-- #eval compileStmt Source.mul
+
+
+end Source
 
 namespace Gcd
 

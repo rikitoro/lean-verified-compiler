@@ -1,5 +1,5 @@
-import LeanVerifiedCompiler.Source
-import LeanVerifiedCompiler.Wasm
+import LeanVerifiedCompiler.Model.Source
+import LeanVerifiedCompiler.Model.Wasm
 
 namespace Compile
 
@@ -26,9 +26,6 @@ def compileStmt (stmt : Source.Stmt) : List Wasm.Instr :=
   | .whileLoop e stmt =>
     [.loop (compileExpr e ++ [.ifElse (compileStmt stmt ++ [.br 1]) [] ])]
 
-#eval compileStmt Source.sum3
-#eval compileStmt Source.localNot
-#eval compileStmt Source.mul
 
 /- -/
 

@@ -1,4 +1,4 @@
-import LeanVerifiedCompiler.Common
+import LeanVerifiedCompiler.Model.Common
 
 namespace Source
 
@@ -40,26 +40,6 @@ inductive Stmt where
   | whileLoop : Expr → Stmt → Stmt
   deriving Repr
 
--- x0 := x0 + x1; x0 := x0 + x2
-def sum3 : Stmt :=
-  .seq
-    (.assign 0 (.binOp .add (.var 0) (.var 1)))
-    (.assign 0 (.binOp .add (.var 0) (.var 2)))
-
--- if x0 then x0 := 0 else x0 := 1
-def localNot : Stmt :=
-  .ifElse (.var 0)
-    (.assign 0 (.lit 0))
-    (.assign 0 (.lit 1))
-
--- x0 := 0; while x2 do x0 := x0 + x1; x2 := x2 + (-1) end
-def mul : Stmt :=
-  .seq
-    (.assign 0 (.lit 0))
-    (.whileLoop (.var 2)
-      (.seq
-        (.assign 0 (.binOp .add (.var 0) (.var 1)))
-        (.assign 2 (.binOp .add (.var 2) (.lit (-1))))))
 
 /- 環境の更新 -/
 def update (ρ : Env) (n : Name) (v : Common.Val) : Env :=

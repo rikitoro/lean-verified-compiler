@@ -1,4 +1,4 @@
-import LeanVerifiedCompiler.Wasm
+import LeanVerifiedCompiler.Model.Wasm
 
 namespace Wat
 
