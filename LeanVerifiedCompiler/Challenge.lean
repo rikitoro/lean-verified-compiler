@@ -1,2 +1,3 @@
+import LeanVerifiedCompiler.Challenge.WasmSteps
 import LeanVerifiedCompiler.Challenge.Expr
 import LeanVerifiedCompiler.Challenge.Stmt

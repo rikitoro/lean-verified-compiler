@@ -1,4 +1,4 @@
-import LeanVerifiedCompiler.Challenge
+import LeanVerifiedCompiler.Model
 
 namespace Wasm
 

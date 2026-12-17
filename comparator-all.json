@@ -1,0 +1,11 @@
+{
+  "challenge_module": "LeanVerifiedCompiler.Challenge",
+  "solution_module": "LeanVerifiedCompiler.Proof",
+  "theorem_names": [
+    "Wasm.Steps.trans",
+    "Wasm.Steps.lift",
+    "Correctness.compileExpr_correct",
+    "Correctness.compileStmt_correct"
+  ],
+  "permitted_axioms": ["propext"]
+}

@@ -1,17 +1,22 @@
 import LeanVerifiedCompiler
 
-def main : IO Unit := do
-  -- let prog := Source.sum3
-  -- let prog := Source.localNot
-  -- let prog := Source.mul
-  -- let prog := Gcd.prog
-  let prog := Julia.prog
+def main (args : List String) : IO UInt32 := do
+  let [name] := args | return 1
+
+  let programs := [
+    ("sum3",  Source.sum3),
+    ("not",   Source.localNot),
+    ("mul",   Source.mul),
+    ("gcd",   Gcd.prog),
+    ("julia", Julia.prog)
+  ]
+
+  let some prog := programs.lookup name | return 1
+
   let wat := Wat.moduleToWat
     (Compile.maxVarStmt prog + 1)
     (Compile.compileStmt prog)
+
   IO.FS.createDirAll "out"
-  -- IO.FS.writeFile "out/sum3.wat" wat
-  -- IO.FS.writeFile "out/not.wat" wat
-  -- IO.FS.writeFile "out/mul.wat" wat
-  -- IO.FS.writeFile "out/gcd.wat" wat
-  IO.FS.writeFile "out/julia.wat" wat
+  IO.FS.writeFile s!"out/{name}.wat" wat
+  return 0

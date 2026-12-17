@@ -1,0 +1,9 @@
+{
+  "challenge_module": "LeanVerifiedCompiler.Challenge",
+  "solution_module": "LeanVerifiedCompiler.Proof",
+  "theorem_names": [
+    "Correctness.compileExpr_correct",
+    "Correctness.compileStmt_correct"
+  ],
+  "permitted_axioms": ["propext"]
+}
